@@ -11,12 +11,11 @@ load_dotenv()
 app = Flask(__name__)
 
 # ── config ───────────────────────────────────────────────────────────────────
-YOUTUBE_API_KEY      = os.getenv("YOUTUBE_API_KEY", "")
-TWITTER_BEARER_TOKEN = os.getenv("TWITTER_BEARER_TOKEN", "")
-INSTAGRAM_USERNAME   = os.getenv("INSTAGRAM_USERNAME", "")
-INSTAGRAM_PASSWORD   = os.getenv("INSTAGRAM_PASSWORD", "")
-DAILY_HOUR           = int(os.getenv("DAILY_HOUR", "7"))
-CRON_SECRET          = os.getenv("CRON_SECRET", "")
+YOUTUBE_API_KEY    = os.getenv("YOUTUBE_API_KEY", "")
+INSTAGRAM_USERNAME = os.getenv("INSTAGRAM_USERNAME", "")
+INSTAGRAM_PASSWORD = os.getenv("INSTAGRAM_PASSWORD", "")
+DAILY_HOUR         = int(os.getenv("DAILY_HOUR", "7"))
+CRON_SECRET        = os.getenv("CRON_SECRET", "")
 
 # On Vercel the filesystem is read-only except /tmp
 IS_VERCEL = bool(os.getenv("VERCEL", ""))
@@ -76,7 +75,7 @@ def _aggregate(all_items: list[dict]) -> list[dict]:
 # ── core research ─────────────────────────────────────────────────────────────
 
 def run_research():
-    from research import google_news, google_trends, youtube, twitter, instagram
+    from research import google_news, google_trends, youtube, instagram
     import ideas
 
     _set_status(running=True, error=None, progress="Starting…")
@@ -88,7 +87,6 @@ def run_research():
         ("Google News",    lambda: google_news.fetch()),
         ("Google Trends",  lambda: google_trends.fetch()),
         ("YouTube Shorts", lambda: youtube.fetch(YOUTUBE_API_KEY)),
-        ("Twitter",        lambda: twitter.fetch(TWITTER_BEARER_TOKEN)),
         ("Instagram",      lambda: instagram.fetch(INSTAGRAM_USERNAME, INSTAGRAM_PASSWORD)),
     ]
 
