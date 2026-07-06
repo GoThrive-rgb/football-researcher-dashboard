@@ -1,0 +1,10 @@
+{
+  "channels": [
+    {"handle": "@goal", "label": "GOAL"},
+    {"handle": "@433", "label": "433"},
+    {"handle": "@SkySports", "label": "Sky Sports"},
+    {"handle": "@footballdaily", "label": "Football Daily"},
+    {"handle": "@SPORF", "label": "SPORF"},
+    {"handle": "@BRFootball", "label": "B/R Football"}
+  ]
+}

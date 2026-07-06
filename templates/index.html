@@ -6,518 +6,156 @@
   <title>⚽ Football Research Dashboard</title>
   <style>
     :root {
-      --bg:       #0d0f14;
-      --card:     #161922;
-      --card2:    #1e2230;
-      --border:   #2a2f3f;
-      --accent:   #e94560;
-      --accent2:  #f97316;
-      --green:    #22c55e;
-      --blue:     #3b82f6;
-      --purple:   #a855f7;
-      --text:     #e2e8f0;
-      --muted:    #64748b;
-      --viral:    #ef4444;
-      --trending: #f97316;
-      --rising:   #22c55e;
+      --bg: #0d0f14; --card: #161922; --card2: #1e2230; --border: #2a2f3f;
+      --accent: #e94560; --text: #e2e8f0; --muted: #64748b;
+      --green: #22c55e; --blue: #3b82f6; --yellow: #f59e0b; --red: #ef4444;
+      --opp: #22c55e; --trending: #f59e0b; --over: #ef4444; --rising: #94a3b8;
     }
-
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; min-height: 100vh; }
 
-    body {
-      background: var(--bg);
-      color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      min-height: 100vh;
-    }
-
-    /* ── Header ── */
-    header {
-      background: linear-gradient(135deg, #0d0f14 0%, #1a1f2e 100%);
-      border-bottom: 2px solid var(--accent);
-      padding: 20px 32px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      flex-wrap: wrap;
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      backdrop-filter: blur(8px);
-    }
-
-    .header-left h1 {
-      font-size: 22px;
-      font-weight: 800;
-      letter-spacing: -0.5px;
-    }
-
-    .header-left h1 span { color: var(--accent); }
-
-    .header-left p {
-      color: var(--muted);
-      font-size: 13px;
-      margin-top: 2px;
-    }
-
-    .header-right {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    .btn-research {
-      background: var(--accent);
-      color: #fff;
-      border: none;
-      border-radius: 8px;
-      padding: 10px 22px;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: opacity 0.2s, transform 0.1s;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .btn-research:hover  { opacity: 0.88; }
-    .btn-research:active { transform: scale(0.97); }
-    .btn-research:disabled { opacity: 0.5; cursor: not-allowed; }
-
-    #status-badge {
-      font-size: 12px;
-      padding: 5px 12px;
-      border-radius: 20px;
-      font-weight: 600;
-      background: var(--card2);
-      border: 1px solid var(--border);
-      color: var(--muted);
-    }
-
+    /* Header */
+    header { background: #0d0f14; border-bottom: 2px solid var(--accent); padding: 16px 28px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; position: sticky; top: 0; z-index: 100; }
+    .h-title { font-size: 20px; font-weight: 800; } .h-title span { color: var(--accent); }
+    .h-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .h-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .btn { border: none; border-radius: 8px; padding: 9px 18px; font-size: 13px; font-weight: 700; cursor: pointer; transition: opacity .2s; display: flex; align-items: center; gap: 6px; }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-secondary { background: var(--card2); color: var(--text); border: 1px solid var(--border); }
+    .btn:hover { opacity: .85; } .btn:disabled { opacity: .45; cursor: not-allowed; }
+    #status-badge { font-size: 12px; padding: 4px 12px; border-radius: 20px; font-weight: 600; background: var(--card2); border: 1px solid var(--border); color: var(--muted); }
     #status-badge.running { background: #1c2a1a; border-color: var(--green); color: var(--green); }
-    #status-badge.error   { background: #2a1a1a; border-color: var(--viral); color: var(--viral); }
+    #status-badge.error { background: #2a1a1a; border-color: var(--red); color: var(--red); }
 
-    /* ── Layout ── */
-    main { max-width: 1400px; margin: 0 auto; padding: 28px 24px; }
+    /* Progress */
+    #prog-bar-wrap { height: 3px; background: var(--card2); position: fixed; top: 0; left: 0; right: 0; z-index: 200; display: none; }
+    #prog-bar { height: 100%; background: var(--accent); animation: prog 1.8s ease-in-out infinite; }
+    @keyframes prog { 0%{width:5%} 50%{width:75%} 100%{width:90%} }
+    #prog-toast { position: fixed; bottom: 20px; right: 20px; background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px 18px; font-size: 13px; display: none; z-index: 200; box-shadow: 0 4px 20px rgba(0,0,0,.5); }
 
-    /* ── Summary grid ── */
-    .summary-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 14px;
-      margin-bottom: 32px;
-    }
+    /* Layout */
+    main { max-width: 1500px; margin: 0 auto; padding: 24px 20px; }
+    .layout { display: grid; grid-template-columns: 300px 1fr; gap: 20px; align-items: start; }
+    @media(max-width:900px) { .layout { grid-template-columns: 1fr; } }
 
-    .stat-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px 20px;
-      text-align: center;
-    }
+    /* Stat row */
+    .stats-row { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; }
+    .stat { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px 18px; text-align: center; flex: 1; min-width: 100px; }
+    .stat .n { font-size: 26px; font-weight: 800; color: var(--accent); }
+    .stat .l { font-size: 11px; color: var(--muted); margin-top: 2px; text-transform: uppercase; letter-spacing: .5px; }
 
-    .stat-card .num {
-      font-size: 28px;
-      font-weight: 800;
-      color: var(--accent);
-    }
+    /* Left panel */
+    .left-panel { display: flex; flex-direction: column; gap: 16px; }
+    .panel { background: var(--card); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+    .panel-head { background: var(--card2); padding: 12px 16px; font-size: 13px; font-weight: 700; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
 
-    .stat-card .label {
-      font-size: 12px;
-      color: var(--muted);
-      margin-top: 4px;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-    }
+    /* Channel list */
+    .channel-item { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 1px solid var(--border); font-size: 13px; }
+    .channel-item:last-child { border-bottom: none; }
+    .ch-handle { color: var(--blue); flex: 1; font-weight: 500; }
+    .ch-del { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 16px; padding: 0 4px; line-height: 1; }
+    .ch-del:hover { color: var(--red); }
+    .ch-add { display: flex; gap: 8px; padding: 12px 14px; border-top: 1px solid var(--border); }
+    .ch-input { flex: 1; background: var(--card2); border: 1px solid var(--border); border-radius: 6px; padding: 7px 10px; color: var(--text); font-size: 13px; outline: none; }
+    .ch-input:focus { border-color: var(--blue); }
+    .ch-add-btn { background: var(--blue); color: #fff; border: none; border-radius: 6px; padding: 7px 14px; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .ch-add-btn:hover { opacity: .85; }
 
-    /* ── Two-column layout ── */
-    .two-col {
-      display: grid;
-      grid-template-columns: 320px 1fr;
-      gap: 24px;
-      align-items: start;
-    }
-
-    @media (max-width: 900px) {
-      .two-col { grid-template-columns: 1fr; }
-    }
-
-    /* ── Section title ── */
-    .section-title {
-      font-size: 16px;
-      font-weight: 700;
-      color: var(--text);
-      margin-bottom: 14px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .section-title .badge {
-      background: var(--card2);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      font-size: 11px;
-      padding: 2px 8px;
-      color: var(--muted);
-      font-weight: 500;
-    }
-
-    /* ── Topics sidebar ── */
-    .topics-panel {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      overflow: hidden;
-    }
-
-    .topics-panel-header {
-      background: var(--card2);
-      padding: 14px 16px;
-      border-bottom: 1px solid var(--border);
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--text);
-    }
-
-    .topic-item {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 11px 16px;
-      border-bottom: 1px solid var(--border);
-      transition: background 0.15s;
-      text-decoration: none;
-      color: inherit;
-    }
-
+    /* Topic list */
+    .topic-item { display: flex; align-items: flex-start; gap: 8px; padding: 9px 14px; border-bottom: 1px solid var(--border); font-size: 12px; text-decoration: none; color: inherit; transition: background .15s; }
     .topic-item:last-child { border-bottom: none; }
     .topic-item:hover { background: var(--card2); }
+    .t-rank { font-weight: 800; color: var(--muted); min-width: 20px; padding-top: 1px; }
+    .t-rank.top { color: var(--accent); }
+    .t-name { flex: 1; line-height: 1.35; font-weight: 500; }
+    .t-dots { display: flex; gap: 3px; flex-wrap: wrap; padding-top: 2px; }
+    .dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+    .d-google-news,.d-google-news-football { background: #4285f4; }
+    .d-google-trends,.d-google-trends-rising,.d-google-trends-query { background: #34a853; }
+    .d-youtube-shorts { background: #ff0000; }
+    .d-youtube-channel { background: #ff6b35; }
+    .d-instagram { background: #e1306c; }
 
-    .topic-rank {
-      font-size: 11px;
-      font-weight: 800;
-      color: var(--muted);
-      min-width: 22px;
-    }
-
-    .topic-rank.top { color: var(--accent); }
-
-    .topic-name {
-      font-size: 13px;
-      font-weight: 500;
-      flex: 1;
-      line-height: 1.3;
-    }
-
-    .topic-sources {
-      display: flex;
-      gap: 4px;
-      flex-wrap: wrap;
-      justify-content: flex-end;
-    }
-
-    .source-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      flex-shrink: 0;
-    }
-
-    .src-google-news     { background: #4285f4; }
-    .src-google-trends   { background: #34a853; }
-    .src-google-trends-rising { background: #0f9d58; }
-    .src-google-trends-query  { background: #137333; }
-    .src-youtube-shorts  { background: #ff0000; }
-    .src-twitter         { background: #1da1f2; }
-    .src-twitter-hot     { background: #0c7abf; }
-    .src-instagram       { background: #e1306c; }
-
-    /* ── Ideas panel ── */
-    .ideas-panel {}
-
-    /* Source filter tabs */
-    .filter-tabs {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 16px;
-    }
-
-    .filter-tab {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 5px 14px;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--muted);
-      cursor: pointer;
-      transition: all 0.15s;
-    }
-
-    .filter-tab:hover, .filter-tab.active {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #fff;
-    }
+    /* Filter tabs */
+    .filter-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    .ftab { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 5px 14px; font-size: 12px; font-weight: 600; color: var(--muted); cursor: pointer; transition: all .15s; }
+    .ftab:hover,.ftab.active { background: var(--accent); border-color: var(--accent); color: #fff; }
 
     /* Idea cards */
-    .idea-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 20px;
-      margin-bottom: 14px;
-      transition: border-color 0.2s;
-    }
+    .sec-title { font-size: 15px; font-weight: 700; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+    .sec-badge { background: var(--card2); border: 1px solid var(--border); border-radius: 20px; font-size: 11px; padding: 2px 8px; color: var(--muted); font-weight: 500; }
 
+    .idea-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px; margin-bottom: 12px; border-left: 4px solid var(--border); transition: border-color .2s; }
     .idea-card:hover { border-color: #3a4060; }
+    .idea-card.opportunity { border-left-color: var(--opp); }
+    .idea-card.trending    { border-left-color: var(--trending); }
+    .idea-card.oversaturated { border-left-color: var(--over); }
+    .idea-card.rising      { border-left-color: var(--rising); }
 
-    .idea-card.viral   { border-left: 4px solid var(--viral); }
-    .idea-card.trending { border-left: 4px solid var(--trending); }
-    .idea-card.rising  { border-left: 4px solid var(--rising); }
+    .card-top { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 10px; }
+    .card-rank { font-size: 11px; font-weight: 800; color: var(--muted); padding-top: 3px; min-width: 22px; }
+    .card-mid { flex: 1; }
+    .card-topic { font-size: 15px; font-weight: 700; line-height: 1.3; margin-bottom: 4px; }
+    .card-cat { font-size: 11px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .5px; }
+    .card-badges { display: flex; flex-direction: column; gap: 4px; align-items: flex-end; }
 
-    .idea-header {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 14px;
-    }
+    .opp-badge { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 20px; white-space: nowrap; }
+    .opp-badge.opportunity  { background: rgba(34,197,94,.15); color: var(--opp); border: 1px solid rgba(34,197,94,.3); }
+    .opp-badge.trending     { background: rgba(245,158,11,.15); color: var(--trending); border: 1px solid rgba(245,158,11,.3); }
+    .opp-badge.oversaturated { background: rgba(239,68,68,.15); color: var(--over); border: 1px solid rgba(239,68,68,.3); }
+    .opp-badge.rising       { background: rgba(148,163,184,.1); color: var(--rising); border: 1px solid rgba(148,163,184,.2); }
 
-    .idea-rank {
-      font-size: 11px;
-      font-weight: 800;
-      color: var(--muted);
-      padding-top: 2px;
-      min-width: 24px;
-    }
-
-    .idea-topic {
-      font-size: 16px;
-      font-weight: 700;
-      flex: 1;
-      line-height: 1.3;
-    }
-
-    .heat-badge {
-      font-size: 11px;
-      font-weight: 700;
-      padding: 3px 10px;
-      border-radius: 20px;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-
-    .heat-badge.viral   { background: rgba(239,68,68,.15); color: var(--viral); border: 1px solid rgba(239,68,68,.3); }
-    .heat-badge.trending { background: rgba(249,115,22,.15); color: var(--trending); border: 1px solid rgba(249,115,22,.3); }
-    .heat-badge.rising  { background: rgba(34,197,94,.15); color: var(--rising); border: 1px solid rgba(34,197,94,.3); }
-
-    .idea-meta {
-      font-size: 12px;
-      color: var(--muted);
-      margin-bottom: 14px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
+    .proof { font-size: 11px; color: var(--muted); margin-bottom: 12px; display: flex; gap: 12px; flex-wrap: wrap; }
+    .proof strong { color: var(--text); }
 
     /* Title box */
-    .title-box {
-      background: #0d0f14;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px 16px;
-      margin-bottom: 14px;
-      position: relative;
-    }
-
-    .title-box-label {
-      font-size: 10px;
-      font-weight: 700;
-      color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 0.8px;
-      margin-bottom: 6px;
-    }
-
-    .title-box-text {
-      font-size: 15px;
-      font-weight: 700;
-      color: var(--accent);
-      line-height: 1.4;
-      padding-right: 36px;
-    }
-
-    .copy-btn {
-      position: absolute;
-      top: 10px;
-      right: 10px;
-      background: var(--card2);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 4px 8px;
-      font-size: 11px;
-      color: var(--muted);
-      cursor: pointer;
-      transition: all 0.15s;
-    }
-
+    .title-box { background: #0a0c11; border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; margin-bottom: 12px; position: relative; }
+    .box-label { font-size: 10px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .8px; margin-bottom: 5px; }
+    .box-text { font-size: 14px; font-weight: 700; color: var(--accent); line-height: 1.4; padding-right: 52px; }
+    .copy-btn { position: absolute; top: 10px; right: 10px; background: var(--card2); border: 1px solid var(--border); border-radius: 5px; padding: 3px 8px; font-size: 11px; color: var(--muted); cursor: pointer; transition: all .15s; }
     .copy-btn:hover { background: var(--border); color: var(--text); }
     .copy-btn.copied { border-color: var(--green); color: var(--green); }
 
     /* Details grid */
-    .details-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 10px;
-      margin-bottom: 12px;
-    }
+    .details { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; margin-bottom: 10px; }
+    .detail { background: var(--card2); border-radius: 7px; padding: 9px 12px; }
+    .dl { font-size: 10px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .6px; margin-bottom: 3px; }
+    .dv { font-size: 12px; color: var(--text); line-height: 1.4; }
+    .hashtags-val { color: #3b82f6; font-size: 11px; }
 
-    .detail-item {
-      background: var(--card2);
-      border-radius: 8px;
-      padding: 10px 12px;
-    }
+    .src-pills { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 10px; }
+    .src-pill { font-size: 11px; padding: 2px 8px; border-radius: 20px; background: var(--card2); border: 1px solid var(--border); color: var(--muted); font-weight: 600; }
+    .src-pill.channel { border-color: rgba(255,107,53,.4); color: #ff6b35; background: rgba(255,107,53,.08); }
 
-    .detail-label {
-      font-size: 10px;
-      font-weight: 700;
-      color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 0.6px;
-      margin-bottom: 4px;
-    }
-
-    .detail-value {
-      font-size: 13px;
-      color: var(--text);
-      line-height: 1.4;
-    }
-
-    .hashtags { color: #3b82f6; font-size: 12px; }
-
-    /* Source pills */
-    .source-pills {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-
-    .source-pill {
-      font-size: 11px;
-      padding: 2px 8px;
-      border-radius: 20px;
-      font-weight: 600;
-      background: var(--card2);
-      border: 1px solid var(--border);
-      color: var(--muted);
-    }
-
-    /* Reference links */
-    .ref-links {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-top: 10px;
-    }
-
-    .ref-link {
-      font-size: 11px;
-      color: var(--blue);
-      text-decoration: none;
-      border: 1px solid rgba(59,130,246,.3);
-      border-radius: 6px;
-      padding: 3px 8px;
-      transition: background 0.15s;
-    }
-
+    .ref-links { display: flex; gap: 6px; flex-wrap: wrap; }
+    .ref-link { font-size: 11px; color: var(--blue); border: 1px solid rgba(59,130,246,.3); border-radius: 5px; padding: 3px 8px; text-decoration: none; }
     .ref-link:hover { background: rgba(59,130,246,.1); }
 
     /* Empty state */
-    .empty-state {
-      text-align: center;
-      padding: 80px 24px;
-      color: var(--muted);
-    }
+    .empty { text-align: center; padding: 80px 20px; color: var(--muted); }
+    .empty .icon { font-size: 52px; margin-bottom: 14px; }
+    .empty h2 { font-size: 18px; color: var(--text); margin-bottom: 8px; }
+    .empty p { font-size: 13px; line-height: 1.6; }
 
-    .empty-state .icon { font-size: 56px; margin-bottom: 16px; }
-    .empty-state h2 { font-size: 20px; color: var(--text); margin-bottom: 8px; }
-    .empty-state p { font-size: 14px; line-height: 1.6; }
-
-    /* Progress bar */
-    #progress-bar-wrap {
-      height: 3px;
-      background: var(--card2);
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      z-index: 200;
-      display: none;
-    }
-
-    #progress-bar {
-      height: 100%;
-      background: var(--accent);
-      animation: progress-pulse 1.5s ease-in-out infinite;
-    }
-
-    @keyframes progress-pulse {
-      0%   { width: 10%; }
-      50%  { width: 80%; }
-      100% { width: 95%; }
-    }
-
-    #progress-text {
-      position: fixed;
-      bottom: 24px;
-      right: 24px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px 18px;
-      font-size: 13px;
-      color: var(--text);
-      display: none;
-      z-index: 200;
-      box-shadow: 0 4px 20px rgba(0,0,0,.4);
-    }
-
-    /* Timestamp */
-    .timestamp {
-      font-size: 12px;
-      color: var(--muted);
-      text-align: center;
-      padding: 24px 0 8px;
-    }
+    .ts { font-size: 11px; color: var(--muted); text-align: center; padding: 20px 0 8px; }
   </style>
 </head>
 <body>
 
-<div id="progress-bar-wrap"><div id="progress-bar"></div></div>
-<div id="progress-text">⚽ <span id="progress-msg">Starting research…</span></div>
+<div id="prog-bar-wrap"><div id="prog-bar"></div></div>
+<div id="prog-toast">⚽ <span id="prog-msg">Starting…</span></div>
 
 <header>
-  <div class="header-left">
-    <h1>⚽ Football <span>Research</span> Dashboard</h1>
-    <p id="last-date">
-      {% if results %}
-        Last run: {{ results.date }}
-      {% else %}
-        No research run yet — click the button to start
-      {% endif %}
-    </p>
+  <div>
+    <div class="h-title">⚽ Football <span>Research</span></div>
+    <div class="h-sub" id="last-date">
+      {% if results %}Last run: {{ results.date }}{% else %}No data yet — run research to start{% endif %}
+    </div>
   </div>
-  <div class="header-right">
+  <div class="h-right">
     <span id="status-badge">Idle</span>
-    <button class="btn-research" id="research-btn" onclick="startResearch()">
-      <span id="btn-icon">🔍</span> Run Research Now
+    <button class="btn btn-primary" id="res-btn" onclick="startResearch()">
+      <span id="btn-ico">🔍</span> Run Research Now
     </button>
   </div>
 </header>
@@ -525,272 +163,279 @@
 <main>
 
 {% if results %}
-
-  <!-- Summary stats -->
-  <div class="summary-grid">
-    <div class="stat-card">
-      <div class="num">{{ results.total_topics }}</div>
-      <div class="label">Topics Found</div>
-    </div>
-    <div class="stat-card">
-      <div class="num">{{ results.ideas | length }}</div>
-      <div class="label">Shorts Ideas</div>
-    </div>
-    {% for name, count in results.source_counts.items() %}
-    <div class="stat-card">
-      <div class="num">{{ count }}</div>
-      <div class="label">{{ name }}</div>
-    </div>
-    {% endfor %}
-  </div>
-
-  <div class="two-col">
-
-    <!-- Left: trending topics -->
-    <div>
-      <div class="section-title">
-        🔥 Trending Topics
-        <span class="badge">{{ results.topics | length }}</span>
-      </div>
-      <div class="topics-panel">
-        <div class="topics-panel-header">Ranked by cross-platform heat score</div>
-        {% for topic in results.topics[:25] %}
-        <a class="topic-item"
-           href="{{ topic.urls[0] if topic.urls else '#' }}"
-           target="_blank"
-           rel="noopener">
-          <span class="topic-rank {% if loop.index <= 5 %}top{% endif %}">
-            #{{ loop.index }}
-          </span>
-          <span class="topic-name">{{ topic.topic }}</span>
-          <div class="topic-sources">
-            {% for src in topic.sources %}
-            <span class="source-dot src-{{ src | lower | replace(' ', '-') }}"
-                  title="{{ src }}"></span>
-            {% endfor %}
-          </div>
-        </a>
-        {% endfor %}
-      </div>
-    </div>
-
-    <!-- Right: content ideas -->
-    <div>
-      <div class="section-title">
-        🎬 YouTube Shorts Ideas
-        <span class="badge">{{ results.ideas | length }} ideas</span>
-      </div>
-
-      <!-- Filter tabs -->
-      <div class="filter-tabs">
-        <button class="filter-tab active" onclick="filterCards('all', this)">All</button>
-        <button class="filter-tab" onclick="filterCards('viral', this)">🔥🔥🔥 Viral</button>
-        <button class="filter-tab" onclick="filterCards('trending', this)">🔥🔥 Trending</button>
-        <button class="filter-tab" onclick="filterCards('rising', this)">🔥 Rising</button>
-        <button class="filter-tab" onclick="filterCards('cross', this)">Multi-source</button>
-      </div>
-
-      {% for idea in results.ideas %}
-      <div class="idea-card {{ idea.heat_class }}"
-           data-heat="{{ idea.heat_class }}"
-           data-cross="{{ 'yes' if idea.cross_platform else 'no' }}">
-
-        <div class="idea-header">
-          <span class="idea-rank">#{{ idea.rank }}</span>
-          <span class="idea-topic">{{ idea.topic }}</span>
-          <span class="heat-badge {{ idea.heat_class }}">{{ idea.heat_label }}</span>
-        </div>
-
-        <div class="idea-meta">
-          <div class="source-pills">
-            {% for src in idea.sources %}
-            <span class="source-pill">{{ src }}</span>
-            {% endfor %}
-          </div>
-          <span>Heat: <strong>{{ idea.heat_score }}</strong></span>
-        </div>
-
-        <!-- YouTube title -->
-        <div class="title-box">
-          <div class="title-box-label">📝 YouTube Title</div>
-          <div class="title-box-text" id="title-{{ idea.rank }}">{{ idea.youtube_title }}</div>
-          <button class="copy-btn" onclick="copyText('title-{{ idea.rank }}', this)">Copy</button>
-        </div>
-
-        <!-- Details -->
-        <div class="details-grid">
-          <div class="detail-item">
-            <div class="detail-label">🖼️ Thumbnail idea</div>
-            <div class="detail-value">{{ idea.thumbnail }}</div>
-          </div>
-          <div class="detail-item">
-            <div class="detail-label">🎣 Opening hook</div>
-            <div class="detail-value" style="font-style:italic">{{ idea.hook_line }}</div>
-          </div>
-          <div class="detail-item">
-            <div class="detail-label">⏱️ Length</div>
-            <div class="detail-value">{{ idea.video_length }}</div>
-          </div>
-          <div class="detail-item">
-            <div class="detail-label">🎬 Format</div>
-            <div class="detail-value">{{ idea.format }}</div>
-          </div>
-          <div class="detail-item" style="grid-column: 1 / -1">
-            <div class="detail-label">#️⃣ Hashtags</div>
-            <div class="detail-value hashtags" id="tags-{{ idea.rank }}">{{ idea.hashtags }}</div>
-            <button class="copy-btn" style="position:relative;top:auto;right:auto;margin-top:8px;display:inline-block"
-                    onclick="copyText('tags-{{ idea.rank }}', this)">Copy hashtags</button>
-          </div>
-        </div>
-
-        <!-- Reference links -->
-        {% if idea.urls %}
-        <div class="ref-links">
-          <span style="font-size:11px;color:var(--muted);">Sources:</span>
-          {% for url in idea.urls %}
-          <a class="ref-link" href="{{ url }}" target="_blank" rel="noopener">
-            🔗 Link {{ loop.index }}
-          </a>
-          {% endfor %}
-        </div>
-        {% endif %}
-
-      </div>
-      {% endfor %}
-    </div>
-
-  </div><!-- /.two-col -->
-
-  <div class="timestamp">
-    Research run at {{ results.timestamp[:19] | replace("T", " ") }} •
-    {{ results.total_raw }} raw items collected from {{ results.source_counts | length }} sources
-  </div>
-
-{% else %}
-
-  <div class="empty-state">
-    <div class="icon">⚽</div>
-    <h2>No research data yet</h2>
-    <p>
-      Click <strong>Run Research Now</strong> to pull today's trending football topics<br>
-      from Google News, Google Trends, YouTube Shorts, Twitter, and Instagram.
-    </p>
-  </div>
-
+<div class="stats-row">
+  <div class="stat"><div class="n">{{ results.total_topics }}</div><div class="l">Topics</div></div>
+  <div class="stat"><div class="n">{{ results.ideas | length }}</div><div class="l">Ideas</div></div>
+  <div class="stat"><div class="n">{{ results.channels_researched | length }}</div><div class="l">Channels</div></div>
+  {% for name, cnt in results.source_counts.items() %}
+  <div class="stat"><div class="n">{{ cnt }}</div><div class="l">{{ name }}</div></div>
+  {% endfor %}
+</div>
 {% endif %}
 
+<div class="layout">
+
+  <!-- LEFT: channels + topics -->
+  <div class="left-panel">
+
+    <!-- Channel manager -->
+    <div class="panel">
+      <div class="panel-head">
+        📺 Research Channels
+        <span style="font-size:11px;color:var(--muted);font-weight:400">Shorts are pulled from these</span>
+      </div>
+      <div id="channel-list">
+        {% for ch in channels %}
+        <div class="channel-item" id="ch-{{ ch.handle | replace('@','') }}">
+          <span class="ch-handle">{{ ch.handle }}</span>
+          <span style="font-size:12px;color:var(--muted)">{{ ch.label }}</span>
+          <button class="ch-del" onclick="removeChannel('{{ ch.handle }}')" title="Remove">×</button>
+        </div>
+        {% endfor %}
+      </div>
+      <div class="ch-add">
+        <input class="ch-input" id="ch-input" placeholder="@channelhandle" onkeydown="if(event.key==='Enter')addChannel()" />
+        <button class="ch-add-btn" onclick="addChannel()">Add</button>
+      </div>
+    </div>
+
+    <!-- Trending topics -->
+    {% if results %}
+    <div class="panel">
+      <div class="panel-head">🔥 Trending Topics</div>
+      {% for topic in results.topics[:20] %}
+      <a class="topic-item" href="{{ topic.urls[0] if topic.urls else '#' }}" target="_blank" rel="noopener">
+        <span class="t-rank {% if loop.index <= 5 %}top{% endif %}">#{{ loop.index }}</span>
+        <span class="t-name">{{ topic.topic }}</span>
+        <div class="t-dots">
+          {% for src in topic.sources %}
+          <span class="dot d-{{ src | lower | replace(' ','-') }}" title="{{ src }}"></span>
+          {% endfor %}
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+  </div>
+
+  <!-- RIGHT: ideas -->
+  <div>
+    {% if results %}
+    <div class="sec-title">
+      🎬 YouTube Shorts Ideas
+      <span class="sec-badge">{{ results.ideas | length }} ideas</span>
+      <span class="sec-badge" style="color:#ff6b35;border-color:rgba(255,107,53,.3)">{{ results.channels_researched | length }} channels analysed</span>
+    </div>
+
+    <!-- Legend -->
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;font-size:11px;color:var(--muted)">
+      <span style="color:var(--opp)">🟢 Opportunity</span> = high performing, not oversaturated &nbsp;
+      <span style="color:var(--trending)">🟡 Trending</span> = multiple sources covering it &nbsp;
+      <span style="color:var(--over)">🔴 Oversaturated</span> = many channels already on it
+    </div>
+
+    <!-- Filter tabs -->
+    <div class="filter-tabs">
+      <button class="ftab active" onclick="filter('all',this)">All</button>
+      <button class="ftab" onclick="filter('opportunity',this)">🟢 Opportunities</button>
+      <button class="ftab" onclick="filter('trending',this)">🟡 Trending</button>
+      <button class="ftab" onclick="filter('oversaturated',this)">🔴 Oversaturated</button>
+      <button class="ftab" onclick="filterCat('Funny / Reaction',this)">😂 Funny</button>
+      <button class="ftab" onclick="filterCat('Highlights',this)">⚽ Highlights</button>
+      <button class="ftab" onclick="filterCat('Transfer News',this)">🚨 Transfers</button>
+      <button class="ftab" onclick="filterCat('Match Coverage',this)">🏟️ Matches</button>
+    </div>
+
+    {% for idea in results.ideas %}
+    <div class="idea-card {{ idea.opportunity_class }}"
+         data-opp="{{ idea.opportunity_class }}"
+         data-cat="{{ idea.category }}">
+
+      <div class="card-top">
+        <span class="card-rank">#{{ idea.rank }}</span>
+        <div class="card-mid">
+          <div class="card-topic">{{ idea.topic }}</div>
+          <div class="card-cat">{{ idea.category }}</div>
+        </div>
+        <div class="card-badges">
+          <span class="opp-badge {{ idea.opportunity_class }}">{{ idea.opportunity_label }}</span>
+        </div>
+      </div>
+
+      <!-- Proof from channel data -->
+      {% if idea.channel_proof or idea.vsr_proof %}
+      <div class="proof">
+        {% if idea.channel_proof %}<span>📊 <strong>{{ idea.channel_proof }}</strong></span>{% endif %}
+        {% if idea.vsr_proof %}<span>📈 {{ idea.vsr_proof }}</span>{% endif %}
+      </div>
+      {% endif %}
+
+      <!-- Source pills -->
+      <div class="src-pills">
+        {% for src in idea.sources %}
+        <span class="src-pill {% if src == 'YouTube Channel' %}channel{% endif %}">{{ src }}</span>
+        {% endfor %}
+        <span style="font-size:11px;color:var(--muted);padding-top:2px">Heat: {{ idea.heat_score }}</span>
+      </div>
+
+      <!-- YouTube title -->
+      <div class="title-box">
+        <div class="box-label">📝 YouTube Title</div>
+        <div class="box-text" id="title-{{ idea.rank }}">{{ idea.youtube_title }}</div>
+        <button class="copy-btn" onclick="copy('title-{{ idea.rank }}',this)">Copy</button>
+      </div>
+
+      <!-- Details -->
+      <div class="details">
+        <div class="detail"><div class="dl">🖼️ Thumbnail</div><div class="dv">{{ idea.thumbnail }}</div></div>
+        <div class="detail"><div class="dl">🎣 Hook</div><div class="dv" style="font-style:italic">{{ idea.hook_line }}</div></div>
+        <div class="detail"><div class="dl">⏱️ Length</div><div class="dv">{{ idea.video_length }}</div></div>
+        <div class="detail"><div class="dl">🎬 Format</div><div class="dv">{{ idea.format }}</div></div>
+        <div class="detail" style="grid-column:1/-1">
+          <div class="dl">#️⃣ Hashtags</div>
+          <div class="dv hashtags-val" id="tags-{{ idea.rank }}">{{ idea.hashtags }}</div>
+          <button class="copy-btn" style="position:static;margin-top:6px;display:inline-block" onclick="copy('tags-{{ idea.rank }}',this)">Copy hashtags</button>
+        </div>
+      </div>
+
+      {% if idea.urls %}
+      <div class="ref-links">
+        <span style="font-size:11px;color:var(--muted)">Sources:</span>
+        {% for url in idea.urls %}
+        <a class="ref-link" href="{{ url }}" target="_blank" rel="noopener">🔗 Link {{ loop.index }}</a>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+    </div>
+    {% endfor %}
+
+    <div class="ts">
+      {{ results.timestamp[:19] | replace("T"," ") }} •
+      {{ results.total_raw }} raw items •
+      Channels: {{ results.channels_researched | join(', ') if results.channels_researched else '—' }}
+    </div>
+
+    {% else %}
+    <div class="empty">
+      <div class="icon">⚽</div>
+      <h2>No research data yet</h2>
+      <p>Add YouTube channels in the left panel,<br>then click <strong>Run Research Now</strong>.</p>
+    </div>
+    {% endif %}
+  </div>
+
+</div>
 </main>
 
 <script>
-  let polling = null;
+let polling = null;
 
-  function startResearch() {
-    const btn  = document.getElementById('research-btn');
-    const icon = document.getElementById('btn-icon');
-    const badge = document.getElementById('status-badge');
-    const bar  = document.getElementById('progress-bar-wrap');
-    const txt  = document.getElementById('progress-text');
+function startResearch() {
+  const btn = document.getElementById('res-btn');
+  const ico = document.getElementById('btn-ico');
+  const badge = document.getElementById('status-badge');
+  btn.disabled = true; ico.textContent = '⏳';
+  badge.textContent = 'Running…'; badge.className = 'running';
+  document.getElementById('prog-bar-wrap').style.display = 'block';
+  document.getElementById('prog-toast').style.display = 'block';
 
-    btn.disabled = true;
-    icon.textContent = '⏳';
-    badge.textContent = 'Running…';
-    badge.className = 'running';
-    bar.style.display = 'block';
-    txt.style.display = 'block';
+  fetch('/research', {method:'POST'}).then(r=>r.json()).then(d => {
+    if (d.error) { alert(d.error); resetBtn(); return; }
+    if (d.done) { location.reload(); } else { pollStatus(); }
+  }).catch(()=>{ alert('Server unreachable.'); resetBtn(); });
+}
 
-    fetch('/research', { method: 'POST' })
-      .then(r => r.json())
-      .then(data => {
-        if (data.error) {
-          alert(data.error);
-          resetBtn();
-          return;
-        }
-        // Vercel runs synchronously and returns done:true immediately
-        if (data.done) {
-          window.location.reload();
-        } else {
-          pollStatus();
-        }
-      })
-      .catch(() => { alert('Could not reach the server.'); resetBtn(); });
-  }
-
-  function pollStatus() {
-    polling = setInterval(() => {
-      fetch('/status').then(r => r.json()).then(s => {
-        document.getElementById('progress-msg').textContent = s.progress || '…';
-
-        if (!s.running) {
-          clearInterval(polling);
-          if (s.error) {
-            document.getElementById('status-badge').textContent = 'Error';
-            document.getElementById('status-badge').className = 'error';
-            alert('Research error: ' + s.error);
-            resetBtn();
-          } else {
-            document.getElementById('progress-bar-wrap').style.display = 'none';
-            document.getElementById('progress-text').style.display = 'none';
-            window.location.reload();
-          }
-        }
-      });
-    }, 1500);
-  }
-
-  function resetBtn() {
-    const btn  = document.getElementById('research-btn');
-    const icon = document.getElementById('btn-icon');
-    const badge = document.getElementById('status-badge');
-    const bar  = document.getElementById('progress-bar-wrap');
-    const txt  = document.getElementById('progress-text');
-
-    btn.disabled = false;
-    icon.textContent = '🔍';
-    badge.textContent = 'Idle';
-    badge.className = '';
-    bar.style.display = 'none';
-    txt.style.display = 'none';
-  }
-
-  function filterCards(type, tabEl) {
-    document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
-    tabEl.classList.add('active');
-
-    document.querySelectorAll('.idea-card').forEach(card => {
-      if (type === 'all') {
-        card.style.display = '';
-      } else if (type === 'cross') {
-        card.style.display = card.dataset.cross === 'yes' ? '' : 'none';
-      } else {
-        card.style.display = card.dataset.heat === type ? '' : 'none';
+function pollStatus() {
+  polling = setInterval(()=>{
+    fetch('/status').then(r=>r.json()).then(s=>{
+      document.getElementById('prog-msg').textContent = s.progress || '…';
+      if (!s.running) {
+        clearInterval(polling);
+        if (s.error) { document.getElementById('status-badge').className='error'; document.getElementById('status-badge').textContent='Error'; alert('Error: '+s.error); resetBtn(); }
+        else location.reload();
       }
     });
-  }
+  }, 1500);
+}
 
-  function copyText(elemId, btn) {
-    const text = document.getElementById(elemId).textContent.trim();
-    navigator.clipboard.writeText(text).then(() => {
-      btn.textContent = '✓ Copied!';
-      btn.classList.add('copied');
-      setTimeout(() => {
-        btn.textContent = btn.textContent.includes('hashtag') ? 'Copy hashtags' : 'Copy';
-        btn.classList.remove('copied');
-      }, 2000);
-    });
-  }
+function resetBtn() {
+  document.getElementById('res-btn').disabled = false;
+  document.getElementById('btn-ico').textContent = '🔍';
+  document.getElementById('status-badge').textContent = 'Idle';
+  document.getElementById('status-badge').className = '';
+  document.getElementById('prog-bar-wrap').style.display = 'none';
+  document.getElementById('prog-toast').style.display = 'none';
+}
 
-  // If page loaded while research was already running (e.g. after refresh), resume polling
-  {% if status.running %}
-  document.getElementById('research-btn').disabled = true;
-  document.getElementById('btn-icon').textContent = '⏳';
-  document.getElementById('status-badge').textContent = 'Running…';
-  document.getElementById('status-badge').className = 'running';
-  document.getElementById('progress-bar-wrap').style.display = 'block';
-  document.getElementById('progress-text').style.display = 'block';
-  pollStatus();
-  {% endif %}
+function filter(type, el) {
+  document.querySelectorAll('.ftab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  document.querySelectorAll('.idea-card').forEach(c=>{
+    c.style.display = (type==='all' || c.dataset.opp===type) ? '' : 'none';
+  });
+}
+
+function filterCat(cat, el) {
+  document.querySelectorAll('.ftab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  document.querySelectorAll('.idea-card').forEach(c=>{
+    c.style.display = c.dataset.cat===cat ? '' : 'none';
+  });
+}
+
+function copy(id, btn) {
+  const text = document.getElementById(id).textContent.trim();
+  navigator.clipboard.writeText(text).then(()=>{
+    const orig = btn.textContent;
+    btn.textContent = '✓ Copied!'; btn.classList.add('copied');
+    setTimeout(()=>{ btn.textContent=orig; btn.classList.remove('copied'); }, 2000);
+  });
+}
+
+function addChannel() {
+  let handle = document.getElementById('ch-input').value.trim();
+  if (!handle) return;
+  if (!handle.startsWith('@')) handle = '@' + handle;
+  fetch('/api/channels', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({handle})
+  }).then(r=>r.json()).then(d=>{
+    if (d.error) { alert(d.error); return; }
+    document.getElementById('ch-input').value = '';
+    renderChannels(d.channels);
+  });
+}
+
+function removeChannel(handle) {
+  const enc = handle.replace('@','');
+  fetch('/api/channels/'+enc, {method:'DELETE'}).then(r=>r.json()).then(d=>{
+    renderChannels(d.channels);
+  });
+}
+
+function renderChannels(channels) {
+  const list = document.getElementById('channel-list');
+  list.innerHTML = channels.map(ch => `
+    <div class="channel-item" id="ch-${ch.handle.replace('@','')}">
+      <span class="ch-handle">${ch.handle}</span>
+      <span style="font-size:12px;color:var(--muted)">${ch.label}</span>
+      <button class="ch-del" onclick="removeChannel('${ch.handle}')" title="Remove">×</button>
+    </div>
+  `).join('');
+}
+
+{% if status.running %}
+document.getElementById('res-btn').disabled=true;
+document.getElementById('btn-ico').textContent='⏳';
+document.getElementById('status-badge').textContent='Running…';
+document.getElementById('status-badge').className='running';
+document.getElementById('prog-bar-wrap').style.display='block';
+document.getElementById('prog-toast').style.display='block';
+pollStatus();
+{% endif %}
 </script>
-
 </body>
 </html>
